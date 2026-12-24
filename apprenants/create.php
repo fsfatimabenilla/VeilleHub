@@ -1,3 +1,18 @@
+<?php
+require __DIR__ . '/../mysql/cnx.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nom = $_POST['nom'];
+    $prenom = $_POST['prenom'];
+    $email = $_POST['email'];
+    $nom_classe = $_POST['nom_classe'];
+
+    $pdo->query("INSERT INTO apprenants (nom, prenom, email, nom_classe) VALUES 
+    ('$nom' , '$prenom' , '$email' , '$nom_classe')");
+    header('Location: index.php?succes=ajout');
+    exit ;
+}
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -58,7 +73,7 @@
 
         <div>
             <label for="classe">Classe <span class="hint">(A1 par défaut)</span></label>
-            <input type="text" id="classe" name="classe" value="A1">
+            <input type="text" id="classe" name="nom_classe" value="A1">
         </div>
 
         <div class="form-actions">

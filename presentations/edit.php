@@ -1,3 +1,33 @@
+<?php
+require __DIR__ . '/../mysql/cnx.php';
+$erreurs = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = $_POST['id'];
+    $note = $_POST['note'];
+    $feedback = $_POST['feedback'];
+
+    if ($note === '' || !is_numeric($note) || $note < 0 || $note > 20) {
+        $erreurs[] = "La note doit être un nombre entre 0 et 20.";
+    }
+
+    if (empty($erreurs)) {
+        $sql = "UPDATE presentations 
+                SET note = :note, feedback = :feedback
+                WHERE id = :id";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':note' => $note,
+            ':feedback' => $feedback,
+            ':id' => $id
+        ]);
+        header('Location: index.php?succes=note');
+        exit;
+    }
+}
+?>
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>

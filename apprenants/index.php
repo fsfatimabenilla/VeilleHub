@@ -32,7 +32,7 @@ $apprenant = $pdo->query('SELECT a.id as apprenants_id , a.nom , a.prenom , a.em
         <h1>Apprenants</h1>
         <p class="subtitle">Les apprenants de la classe.</p>
     </div>
-    <a class="btn" href="../apprenants/create.html">+ Ajouter un apprenant</a>
+    <a class="btn" href="../apprenants/create.php">+ Ajouter un apprenant</a>
 </div>
 
 <!-- Message de succès -->
@@ -60,9 +60,9 @@ $apprenant = $pdo->query('SELECT a.id as apprenants_id , a.nom , a.prenom , a.em
                 <td><?= htmlspecialchars($ap['email']) ?></td>
                 <td><span class="badge"><?= htmlspecialchars($ap['nom_classe']) ?></span></td>
                 <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../apprenants/edit.html?id=1">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
+                    <a class="btn btn-light btn-sm" href="../apprenants/edit.php?id=<?= $ap['apprenants_id'] ?>">Modifier</a>
+                    <form method="post" action="delet.php">
+                        <input type="hidden" name="id" value="<?= $ap['apprenants_id'] ?>">
                         <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
                     </form>
                 </td>
