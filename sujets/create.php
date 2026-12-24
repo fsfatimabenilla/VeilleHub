@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $pdo->query("INSERT INTO sujets (titre, categorie, difficulte, formateur_id, description)
          VALUES ('$titre', '$categorie', '$difficulte', $formateur_id, '$description')");
-    header('Location: index.php');
+    header('Location: index.php?succes=ajout');
     exit;
 }
 ?>

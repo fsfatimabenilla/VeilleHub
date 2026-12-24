@@ -40,7 +40,9 @@ $difficulte= [1 => 'Facile', 2 => 'Moyen' , 3 => 'Difficile'];
 </div>
 
 <!-- Message de succès -->
+ <?php if (isset($_GET['succes']) && $_GET['succes'] == 'ajout') { ?>
 <div class="alert alert-success">Le sujet a bien été enregistré.</div>
+<?php } ?>
 
 <!-- Message d'erreur -->
 <?php if (isset($_GET['error']) && $_GET['error'] == 'restrict') { ?>
