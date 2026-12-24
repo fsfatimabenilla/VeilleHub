@@ -5,23 +5,60 @@ $id = (int) $_GET['id'];
 
 $apprenant = $pdo->query("SELECT * FROM apprenants WHERE id = $id")->fetch();
 
+if (!$apprenant) {
+    die('Apprenant introuvable.');
+}
+$erreurs = [];
+$nom = $apprenant['nom'];
+$prenom = $apprenant['prenom'];
+$email = $apprenant['email'];
+$nom_classe = $apprenant['nom_classe'];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nom = $_POST['nom'];
-    $prenom = $_POST['prenom'];
-    $email = $_POST['email'];
-    $nom_classe = $_POST['nom_classe'];
 
-    $pdo->query("UPDATE apprenants SET
-        nom = '$nom',
-        prenom = '$prenom',
-        email = '$email',
-        nom_classe = '$nom_classe'
-        WHERE id = $id");
+    $nom = trim($_POST['nom']);
+    $prenom = trim($_POST['prenom']);
+    $email = trim($_POST['email']);
+    $nom_classe = trim($_POST['nom_classe']);
 
-     header('Location: index.php?succes=ajout');
-    exit ;
+    if ($nom === '') {
+        $erreurs[] = 'Le nom est obligatoire.';
+    }
+    if ($prenom === '') {
+        $erreurs[] = 'Le prénom est obligatoire.';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $erreurs[] = 'L’adresse email est invalide.';
+    }
+
+    $emailSQL = $pdo->quote($email);
+
+    $existe = $pdo->query("SELECT id FROM apprenants
+        WHERE email = $emailSQL AND id != $id")->fetch();
+
+    if ($existe) {
+        $erreurs[] = 'Cet email est déjà utilisé.';
+    }
+
+    if (count($erreurs) === 0) {
+
+        $nomSQL = $pdo->quote($nom);
+        $prenomSQL = $pdo->quote($prenom);
+        $classeSQL = $pdo->quote($nom_classe);
+
+        $pdo->exec("UPDATE apprenants SET
+            nom = $nomSQL,
+            prenom = $prenomSQL,
+            email = $emailSQL,
+            nom_classe = $classeSQL
+            WHERE id = $id");
+
+        header('Location: index.php?succes=ajout');
+        exit;
+    }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -60,6 +97,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ← Retour à la liste
         </a>
     </div>
+
+    <?php if (count($erreurs) > 0): ?>
+    <div class="alert alert-error">
+        Merci de corriger les erreurs suivantes :
+        <ul>
+            <?php foreach ($erreurs as $erreur): ?>
+                <li><?= htmlspecialchars($erreur) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
 
     <!-- Formulaire -->
     <section class="card">

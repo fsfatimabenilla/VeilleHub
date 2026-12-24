@@ -1,17 +1,51 @@
 <?php
 require __DIR__ . '/../mysql/cnx.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nom = $_POST['nom'];
-    $prenom = $_POST['prenom'];
-    $email = $_POST['email'];
-    $nom_classe = $_POST['nom_classe'];
 
-    $pdo->query("INSERT INTO apprenants (nom, prenom, email, nom_classe) VALUES 
-    ('$nom' , '$prenom' , '$email' , '$nom_classe')");
-    header('Location: index.php?succes=ajout');
-    exit ;
+$erreurs = [];
+$nom = '';
+$prenom = '';
+$email = '';
+$nom_classe = 'A1';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $nom = trim($_POST['nom']);
+    $prenom = trim($_POST['prenom']);
+    $email = trim($_POST['email']);
+    $nom_classe = trim($_POST['nom_classe']);
+    if ($nom === '') {
+        $erreurs[] = 'Le nom est obligatoire.';
+    }
+    if ($prenom === '') {
+        $erreurs[] = 'Le prénom est obligatoire.';
+    }
+    // Vérifier le format gmail
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $erreurs[] = 'L’adresse email est invalide.';
+    }
+    // Vérifier existance
+    $emailSQL = $pdo->quote($email);
+    $existe = $pdo->query("SELECT id FROM apprenants
+        WHERE email = $emailSQL")->fetch();
+    if ($existe) {
+        $erreurs[] = 'Cet email est déjà utilisé.';
+    }
+
+    // Ajouter 
+    if (count($erreurs) === 0) {
+        $nomSQL = $pdo->quote($nom);
+        $prenomSQL = $pdo->quote($prenom);
+        $classeSQL = $pdo->quote($nom_classe);
+        $pdo->exec("INSERT INTO apprenants
+            (nom, prenom, email, nom_classe)
+            VALUES ($nomSQL, $prenomSQL, $emailSQL, $classeSQL)");
+
+        header('Location: index.php?succes=ajout');
+        exit;
+    }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -45,12 +79,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <!-- Message d'erreur -->
-<div class="alert alert-error">
-    Merci de corriger les erreurs suivantes :
-    <ul>
-        <li>L'adresse email n'est pas valide.</li>
-    </ul>
-</div>
+<?php if (count($erreurs) > 0): ?>
+    <div class="alert alert-error">
+        Merci de corriger les erreurs suivantes :
+        <ul>
+            <?php foreach ($erreurs as $erreur): ?>
+                <li><?= htmlspecialchars($erreur) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
 
 <!-- Formulaire -->
 <section class="card">
