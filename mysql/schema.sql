@@ -48,3 +48,7 @@ CREATE TABLE presentations (
 
     FOREIGN KEY (sujet_id) REFERENCES sujets(id) ON DELETE RESTRICT
 );
+
+ALTER TABLE apprenants
+ADD nom VARCHAR(100) NOT NULL,
+ADD prenom VARCHAR(100) NOT NULL;

@@ -48,31 +48,31 @@ VALUES
 
 
 
-INSERT INTO apprenants (nom_complet, email, nom_classe)
+INSERT INTO apprenants (nom, prenom, email, nom_classe)
 VALUES
-('Aamr El Gadiri', 'aamrelgadiri@gmail.com', 'A1'),
-('Aimane Choukri', 'aimanechoukri@gmail.com', 'A1'),
-('Anass Aouji', 'anassaouji@gmail.com', 'A1'),
-('Aya Lamzoudi', 'ayalamzoudi@gmail.com', 'A1'),
-('Aymane Chokri', 'aymanechokri@gmail.com', 'A1'),
-('Bouchra Ramzi', 'bouchraramzi@gmail.com', 'A1'),
-('Fatimaezzahra Benilla', 'fatimaezzahrabenilla@gmail.com', 'A1'),
-('Fayza Benjaa', 'fayzabenjaa@gmail.com', 'A1'),
-('Gouroud Abdelghani', 'gouroudabdelghani@gmail.com', 'A1'),
-('Hamza Hakkache', 'hamzahakkache@gmail.com', 'A1'),
-('Hamza Ouchtahricht', 'hamzaouchtahricht@gmail.com', 'A1'),
-('Ikram Arbaoui', 'ikramarbaoui@gmail.com', 'A1'),
-('Jendade Sara', 'jendadesara@gmail.com', 'A1'),
-('Lahcen Ait Zetta', 'lahcenaitzetta@gmail.com', 'A1'),
-('Meriame Essiass', 'meriameessiass@gmail.com', 'A1'),
-('Mohamed Qaddoura', 'mohamedqaddoura@gmail.com', 'A1'),
-('Raya Said', 'rayasaid@gmail.com', 'A1'),
-('Salma Aboueljad', 'salmaaboueljad@gmail.com', 'A1'),
-('Samiya Ait Ahmed', 'samiyaaitahmed@gmail.com', 'A1'),
-('Younes Wardi', 'youneswardi@gmail.com', 'A1'),
-('Youssef It Salah', 'youssefitsalah@gmail.com', 'A1'),
-('Youssef Oudada', 'youssefoudada@gmail.com', 'A1'),
-('Zakaria Eddich', 'zakariaeddich@gmail.com', 'A1');
+('El Gadiri', 'Aamr', 'aamrelgadiri@gmail.com', 'A1'),
+('Choukri', 'Aimane', 'aimanechoukri@gmail.com', 'A1'),
+('Aouji', 'Anass', 'anassaouji@gmail.com', 'A1'),
+('Lamzoudi', 'Aya', 'ayalamzoudi@gmail.com', 'A1'),
+('Chokri', 'Aymane', 'aymanechokri@gmail.com', 'A1'),
+('Ramzi', 'Bouchra', 'bouchraramzi@gmail.com', 'A1'),
+('Benilla', 'Fatimaezzahra', 'fatimaezzahrabenilla@gmail.com', 'A1'),
+('Benjaa', 'Fayza', 'fayzabenjaa@gmail.com', 'A1'),
+('Gouroud', 'Abdelghani', 'gouroudabdelghani@gmail.com', 'A1'),
+('Hakkache', 'Hamza', 'hamzahakkache@gmail.com', 'A1'),
+('Ouchtahricht', 'Hamza', 'hamzaouchtahricht@gmail.com', 'A1'),
+('Arbaoui', 'Ikram', 'ikramarbaoui@gmail.com', 'A1'),
+('Jendade', 'Sara', 'jendadesara@gmail.com', 'A1'),
+('Ait Zetta', 'Lahcen', 'lahcenaitzetta@gmail.com', 'A1'),
+('Essiass', 'Meriame', 'meriameessiass@gmail.com', 'A1'),
+('Qaddoura', 'Mohamed', 'mohamedqaddoura@gmail.com', 'A1'),
+('Said', 'Raya', 'rayasaid@gmail.com', 'A1'),
+('Aboueljad', 'Salma', 'salmaaboueljad@gmail.com', 'A1'),
+('Ait Ahmed', 'Samiya', 'samiyaaitahmed@gmail.com', 'A1'),
+('Wardi', 'Younes', 'youneswardi@gmail.com', 'A1'),
+('It Salah', 'Youssef', 'youssefitsalah@gmail.com', 'A1'),
+('Oudada', 'Youssef', 'youssefoudada@gmail.com', 'A1'),
+('Eddich', 'Zakaria', 'zakariaeddich@gmail.com', 'A1');
 
 
 

@@ -1,3 +1,9 @@
+<?php
+require __DIR__ . '/../mysql/cnx.php';
+$apprenant = $pdo->query('SELECT a.id as apprenants_id , a.nom , a.prenom , a.email , a.nom_classe FROM apprenants as a')
+->fetchAll();
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,7 +36,9 @@
 </div>
 
 <!-- Message de succès -->
+  <?php if (isset($_GET['succes']) && $_GET['succes'] == 'ajout') { ?>
 <div class="alert alert-success">L'apprenant a bien été enregistré.</div>
+<?php } ?>
 
 <!-- Tableau des apprenants -->
 <section class="card table-wrap">
@@ -45,11 +53,12 @@
             </tr>
         </thead>
         <tbody>
+            <?php foreach($apprenant as $ap): ?>
             <tr>
-                <td>Idrissi</td>
-                <td>Salma</td>
-                <td>salma.idrissi@example.com</td>
-                <td><span class="badge">A1</span></td>
+                <td><?= htmlspecialchars($ap['prenom']) ?></td>
+                <td><?=htmlspecialchars($ap['nom']) ?></td>
+                <td><?= htmlspecialchars($ap['email']) ?></td>
+                <td><span class="badge"><?= htmlspecialchars($ap['nom_classe']) ?></span></td>
                 <td class="actions">
                     <a class="btn btn-light btn-sm" href="../apprenants/edit.html?id=1">Modifier</a>
                     <form method="post" action="#">
@@ -58,19 +67,7 @@
                     </form>
                 </td>
             </tr>
-            <tr>
-                <td>Amrani</td>
-                <td>Yassine</td>
-                <td>yassine.amrani@example.com</td>
-                <td><span class="badge">A1</span></td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../apprenants/edit.html?id=2">Modifier</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="2">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </section>
