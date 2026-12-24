@@ -1,4 +1,23 @@
+<?php
+require __DIR__ . '/../mysql/cnx.php';
+$formateur = $pdo->query('SELECT id, nom_complet FROM formateurs')->fetchAll();
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $titre = $_POST['titre'];
+    $categorie = $_POST['categorie'];
+    $difficulte = $_POST['difficulte'];
+    $formateur_id = $_POST['formateur_id'];
+    $description = $_POST['description'];
+
+    if($formateur_id === ''){
+        $formateur_id = 'Null';
+    }
+    $pdo->query("INSERT INTO sujets (titre, categorie, difficulte, formateur_id, description)
+         VALUES ('$titre', '$categorie', '$difficulte', $formateur_id, '$description')");
+    header('Location: index.php');
+    exit;
+}
+?>
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -51,12 +70,13 @@
             <div>
                 <label for="categorie">Catégorie</label>
                 <select id="categorie" name="categorie">
-                    <option value="">— Choisir —</option>
+                     <option value="">— Choisir —</option>
                     <option value="front">Frontend</option>
                     <option value="back">Backend</option>
                     <option value="bdd">Base de données</option>
                     <option value="outils">Outils</option>
                     <option value="soft_skills">Soft skills</option>
+                    
                 </select>
             </div>
             <div>
@@ -74,8 +94,11 @@
             <label for="formateur_id">Proposé par</label>
             <select id="formateur_id" name="formateur_id">
                 <option value="">— Choisir un formateur —</option>
-                <option value="1">Karim Alaoui</option>
-                <option value="2">Nadia Chraibi</option>
+                <?php foreach($formateur as $f): ?>
+                  <option value="<?= $f['id'] ?>">
+                  <?= htmlspecialchars($f['nom_complet']) ?>
+                  </option>
+                 <?php endforeach; ?>
             </select>
         </div>
 
