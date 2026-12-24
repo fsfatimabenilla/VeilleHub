@@ -1,3 +1,15 @@
+<?php
+require __DIR__ . '/../mysql/cnx.php';
+$id = $_GET['id'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $titre = $_POST['titre'];
+    $name = $_POST['nom_complet'];
+    $categorie = $_POST['categorie'];
+    $difficulte = $_POST['difficulte'];
+
+}
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
