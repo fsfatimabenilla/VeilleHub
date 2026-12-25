@@ -1,3 +1,13 @@
+<?php
+require __DIR__ . '/../mysql/cnx.php';
+$sql = "SELECT presentations.id, presentations.date_presentation, presentations.note, presentations.feedback, apprenants.nom, apprenants.prenom, sujets.titre
+        FROM presentations INNER JOIN apprenants ON presentations.apprenant_id = apprenants.id
+        INNER JOIN sujets ON presentations.sujet_id = sujets.id ORDER BY presentations.date_presentation DESC";
+
+$stmt = $pdo->query($sql);
+$presentations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -45,36 +55,54 @@
                 <th>Actions</th>
             </tr>
         </thead>
-        <tbody>
-            <tr>
-                <td>15/12/2026</td>
-                <td>Salma Idrissi</td>
-                <td>Docker pour les débutants</td>
-                <td><span class="badge badge-green">17 / 20</span></td>
-                <td>Démo claire, très bonne gestion du temps.</td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../presentations/edit.html?id=1">Noter</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="1">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
-            <tr>
-                <td>22/12/2026</td>
-                <td>Yassine Amrani</td>
-                <td>Les jointures SQL</td>
-                <td><span class="badge badge-amber">Pas encore notée</span></td>
-                <td class="empty">—</td>
-                <td class="actions">
-                    <a class="btn btn-light btn-sm" href="../presentations/edit.php?id=2">Noter</a>
-                    <form method="post" action="#">
-                        <input type="hidden" name="id" value="2">
-                        <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
-                    </form>
-                </td>
-            </tr>
-        </tbody>
+        
+<tbody>
+    <?php foreach ($presentations as $presentation) { ?>
+        <tr>
+            <td>
+                <?= htmlspecialchars($presentation['date_presentation']) ?>
+            </td>
+
+            <td>
+                <?= htmlspecialchars($presentation['prenom'] . ' ' . $presentation['nom']) ?>
+            </td>
+
+            <td>
+                <?= htmlspecialchars($presentation['titre']) ?>
+            </td>
+
+            <td>
+                <?php if ($presentation['note'] !== null) { ?>
+                    <span class="badge badge-green">
+                        <?= htmlspecialchars($presentation['note']) ?> / 20
+                    </span>
+                <?php } else { ?>
+                    <span class="badge badge-amber">Pas encore notée</span>
+                <?php } ?>
+            </td>
+
+            <td>
+                <?= htmlspecialchars($presentation['feedback'] ?? '—') ?>
+            </td>
+
+            <td class="actions">
+                <a class="btn btn-light btn-sm"
+                   href="edit.php?id=<?= $presentation['id'] ?>">
+                    Noter
+                </a>
+
+                <form method="POST" action="delete.php">
+                    <input type="hidden" name="id"
+                           value="<?= $presentation['id'] ?>">
+                    <button class="btn btn-danger btn-sm" type="submit">
+                        Supprimer
+                    </button>
+                </form>
+            </td>
+        </tr>
+    <?php } ?>
+</tbody>
+
     </table>
 </section>
 
