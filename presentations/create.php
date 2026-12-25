@@ -1,3 +1,33 @@
+<?php
+require __DIR__ . '/../mysql/cnx.php';
+
+$apprenants = $pdo->query("SELECT id, nom, prenom FROM apprenants ORDER BY nom");
+
+$sujets = $pdo->query("SELECT id, titre FROM sujets ORDER BY titre");
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $apprenant_id = (int) $_POST['apprenant_id'];
+    $sujet_id = (int) $_POST['sujet_id'];
+    $date = $_POST['date_presentation'];
+
+    $verifier = $pdo->query("SELECT id FROM presentations WHERE apprenant_id = $apprenant_id and sujet_id = $sujet_id");
+
+    if ($verifier->rowCount() > 0) {
+        header('Location: create.php?error=deja');
+        exit;
+    }
+
+    $pdo->query("INSERT INTO presentations (apprenant_id, sujet_id, date_presentation)
+                VALUES ($apprenant_id, $sujet_id, '$date')");
+
+    header('Location: index.php?succes=ajout');
+    exit;
+}
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -30,12 +60,15 @@
 </div>
 
 <!-- Message d'erreur -->
+<?php if (isset($_GET['error']) && $_GET['error'] == 'deja') { ?>
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
         <li>Cet apprenant a déjà présenté ce sujet.</li>
     </ul>
 </div>
+<?php } ?>
+
 
 <!-- Formulaire -->
 <section class="card">
@@ -45,16 +78,18 @@
                 <label for="apprenant_id">Apprenant</label>
                 <select id="apprenant_id" name="apprenant_id">
                     <option value="">— Choisir un apprenant —</option>
-                    <option value="1">Salma Idrissi</option>
-                    <option value="2">Yassine Amrani</option>
+                    <?php foreach ($apprenants as $apprenant) { ?>
+                    <option value="<?= $apprenant['id'] ?>"><?= htmlspecialchars($apprenant['prenom'] . ' ' . $apprenant['nom']) ?></option>
+                     <?php } ?>
                 </select>
             </div>
             <div>
                 <label for="sujet_id">Sujet</label>
                 <select id="sujet_id" name="sujet_id">
                     <option value="">— Choisir un sujet —</option>
-                    <option value="1">Docker pour les débutants</option>
-                    <option value="2">Les jointures SQL</option>
+                    <?php foreach($sujets as $sujet){ ?>
+                    <option value="<?= $sujet['id'] ?>"><?= htmlspecialchars($sujet['titre']) ?></option>
+                    <?php }?>
                 </select>
             </div>
         </div>

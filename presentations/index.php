@@ -40,7 +40,10 @@ $presentations = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </div>
 
 <!-- Message de succès -->
+  <?php if (isset($_GET['succes']) && $_GET['succes'] == 'ajout') { ?>
 <div class="alert alert-success">La présentation a bien été enregistrée.</div>
+<?php } ?>
+
 
 <!-- Tableau des présentations -->
 <section class="card table-wrap">
@@ -92,8 +95,7 @@ $presentations = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </a>
 
                 <form method="POST" action="delete.php">
-                    <input type="hidden" name="id"
-                           value="<?= $presentation['id'] ?>">
+                    <input type="hidden" name="id" value="<?= $presentation['id'] ?>">
                     <button class="btn btn-danger btn-sm" type="submit">
                         Supprimer
                     </button>
