@@ -1,5 +1,20 @@
 <?php
 require __DIR__ . '/../mysql/cnx.php';
+
+$id = (int) $_GET['id'];
+
+$presentation = $pdo->query("
+    SELECT presentations.*, apprenants.nom, apprenants.prenom, sujets.titre FROM presentations
+    INNER JOIN apprenants ON presentations.apprenant_id = apprenants.id
+    INNER JOIN sujets ON presentations.sujet_id = sujets.id
+    WHERE presentations.id = $id
+")->fetch();
+
+if (!$presentation) {
+    header('Location: index.php');
+    exit;
+}
+
 $erreurs = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = $_POST['id'];
@@ -11,9 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($erreurs)) {
-        $sql = "UPDATE presentations 
-                SET note = :note, feedback = :feedback
-                WHERE id = :id";
+        $sql = "UPDATE presentations SET note = :note, feedback = :feedback WHERE id = :id";
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
@@ -60,42 +73,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <!-- Message d'erreur -->
+     <?php if (!empty($erreurs)) { ?>
 <div class="alert alert-error">
     Merci de corriger les erreurs suivantes :
     <ul>
-        <li>La note doit être un nombre entre 0 et 20.</li>
+        <?php foreach ($erreurs as $erreur) { ?>
+            <li><?= htmlspecialchars($erreur) ?></li>
+        <?php } ?>
     </ul>
 </div>
+    <?php } ?>
+
 
 <!-- Formulaire -->
 <section class="card">
     <form class="form" method="post" action="" novalidate>
-        <input type="hidden" name="id" value="2">
+        <input type="hidden" name="id" value="<?= $presentation['id'] ?>">
 
         <div class="form-row">
             <div>
                 <label>Apprenant</label>
-                <div class="readonly">Yassine Amrani</div>
+                <div class="readonly"><?= htmlspecialchars($presentation['prenom'] . ' ' . $presentation['nom']) ?></div>
             </div>
             <div>
                 <label>Sujet</label>
-                <div class="readonly">Les jointures SQL</div>
+                <div class="readonly"> <?= htmlspecialchars($presentation['titre']) ?></div>
             </div>
         </div>
 
         <div>
             <label>Date</label>
-            <div class="readonly">22/12/2026</div>
+            <div class="readonly"> <?= htmlspecialchars($presentation['date_presentation']) ?></div>
         </div>
 
         <div>
             <label for="note">Note <span class="hint">(sur 20)</span></label>
-            <input type="number" id="note" name="note" value="" min="0" max="20" step="0.5" placeholder="Ex. 15.5">
+            <input type="number" id="note" name="note" value=" <?= htmlspecialchars($_POST['note'] ?? $presentation['note'] ?? '') ?>" 
+            min="0" max="20" step="0.5" placeholder="Ex. 15.5">
         </div>
 
         <div>
             <label for="feedback">Feedback</label>
-            <textarea id="feedback" name="feedback" placeholder="Points forts, points à améliorer…"></textarea>
+            <textarea id="feedback" name="feedback" > <?= htmlspecialchars($_POST['feedback'] ?? $presentation['feedback'] ?? '') ?></textarea>
         </div>
 
         <div class="form-actions">
