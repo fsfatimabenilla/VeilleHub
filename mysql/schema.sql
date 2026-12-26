@@ -12,7 +12,7 @@ CREATE TABLE formateurs (
 CREATE TABLE sujets (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titre VARCHAR(150) NOT NULL,
-    categorie ENUM(
+    categorie ENUM( 
         'front',
         'back',
         'bdd',

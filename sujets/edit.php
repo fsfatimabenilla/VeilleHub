@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         formateur_id = $formateur_id,
         description = '$description'
         WHERE id = $id ");
+        
 
     header('Location: index.php?succes=ajout');
     exit;

@@ -1,9 +1,25 @@
 <?php
 require __DIR__ . '/mysql/cnx.php';
-$apprenant = $pdo->query('select count(*) from apprenants ')->fetchColumn();
-$sujet = $pdo->query('select count(*) from sujets')->fetchColumn();
-$presentation = $pdo->query('select count(*) from presentations')->fetchColumn();
-$moyNote = $pdo->query('select round(avg(note),2) from presentations')->fetchColumn();
+$apprenant = $pdo->query('SELECT count(*) from apprenants ')->fetchColumn();
+$sujet = $pdo->query('SELECT count(*) from sujets')->fetchColumn();
+$presentation = $pdo->query('SELECT count(*) from presentations')->fetchColumn();
+$moyNote = $pdo->query('SELECT round(avg(note),2) from presentations')->fetchColumn();
+
+$mNoteSj = $pdo->query('SELECT s.titre , round(avg(p.note),2) as note_moyenne from  sujets as s 
+join presentations as p on s.id = p.sujet_id group by s.titre')->fetchAll();
+$top3 = $pdo->query('SELECT a.nom, a.prenom, ROUND(AVG(p.note), 2) AS moyenne
+    FROM apprenants AS a JOIN presentations AS p ON a.id = p.apprenant_id
+    GROUP BY a.id, a.nom, a.prenom ORDER BY moyenne DESC LIMIT 3
+')->fetchAll();
+$presentationsCategorie = $pdo->query('SELECT s.categorie, COUNT(p.id) AS total
+    FROM sujets s LEFT JOIN presentations p ON s.id = p.sujet_id
+    GROUP BY s.categorie ')->fetchAll();
+$sujet_nonPresente = $pdo->query(' SELECT s.titre , s.difficulte from sujets as s left join
+ presentations as p on s.id = p.sujet_id where p.sujet_id is null')->fetchAll();
+ $app_nonPresente = $pdo->query('SELECT a.nom, a.prenom, COUNT(p.id) AS presentation FROM apprenants AS a
+  left join presentations AS p ON a.id = p.apprenant_id where
+   p.id is null GROUP BY a.id, a.nom, a.prenom')->fetchAll();
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -60,44 +76,76 @@ $moyNote = $pdo->query('select round(avg(note),2) from presentations')->fetchCol
     <section class="card">
         <h2>Note moyenne par sujet</h2>
         <ul class="list">
-            <li><span>Docker pour les débutants</span><strong>16.5</strong></li>
-            <li><span>Les jointures SQL</span><strong>15.0</strong></li>
-            <li><span>Git : les branches</span><strong>13.8</strong></li>
-        </ul>
+    <?php foreach ($mNoteSj as $note) { ?>
+        <li>
+            <span><?= htmlspecialchars($note['titre']) ?></span>
+            <strong><?= $note['note_moyenne'] ?? 0 ?></strong>
+        </li>
+    <?php } ?>
+</ul>
     </section>
 
     <section class="card">
         <h2>Top 3 des apprenants</h2>
-        <ul class="list">
-            <li><span>1. Salma Idrissi</span><strong>17.5</strong></li>
-            <li><span>2. Yassine Amrani</span><strong>16.0</strong></li>
-            <li><span>3. Hiba Ouali</span><strong>15.5</strong></li>
-        </ul>
+               <ul class="list">
+    <?php for ($i = 0; $i < count($top3); $i++) { ?>
+        <li>
+            <span>
+                <?= $i + 1 ?>.
+                <?= htmlspecialchars($top3[$i]['prenom'] . ' ' . $top3[$i]['nom']) ?>
+            </span>
+
+            <strong><?= $top3[$i]['moyenne'] ?></strong>
+        </li>
+    <?php } ?>
+</ul>
     </section>
 
     <section class="card">
         <h2>Présentations par catégorie</h2>
-        <ul class="list">
-            <li><span>Backend</span><strong>9</strong></li>
-            <li><span>Base de données</span><strong>7</strong></li>
-            <li><span>Outils</span><strong>5</strong></li>
-            <li><span>Frontend</span><strong>4</strong></li>
-        </ul>
+
+     <ul class="list">
+    <?php foreach ($presentationsCategorie as $categorie) { ?>
+        <li>
+            <span><?= htmlspecialchars($categorie['categorie']) ?></span>
+            <strong><?= $categorie['total'] ?></strong>
+        </li>
+    <?php } ?>
+</ul>
     </section>
 
     <section class="card">
         <h2>Sujets jamais présentés</h2>
-        <ul class="list">
-            <li><span>TypeScript : les bases</span><span class="badge badge-amber">Moyen</span></li>
-            <li><span>Accessibilité web</span><span class="badge badge-green">Facile</span></li>
-        </ul>
+
+<ul class="list">
+    <?php foreach ($sujet_nonPresente as $sujet) { ?>
+        <li>
+            <span><?= htmlspecialchars($sujet['titre']) ?></span>
+
+            <span class="badge badge-<?= $sujet['difficulte'] == 1 ? 'green' : ($sujet['difficulte'] == 2 ? 'amber' : 'red') ?>">
+                <?= $sujet['difficulte'] == 1 ? 'Facile' : ($sujet['difficulte'] == 2 ? 'Moyen' : 'Difficile') ?>
+            </span>
+        </li>
+    <?php } ?>
+</ul>
     </section>
 
     <section class="card">
         <h2>Apprenants sans présentation</h2>
-        <ul class="list">
-            <li><span>Anas Bennani</span><span class="badge badge-red">0 présentation</span></li>
-        </ul>
+
+<ul class="list">
+    <?php foreach ($app_nonPresente as $apprenant) { ?>
+        <li>
+            <span>
+                <?= htmlspecialchars($apprenant['prenom'] . ' ' . $apprenant['nom']) ?>
+            </span>
+
+            <span class="badge badge-red">
+                0 présentation
+            </span>
+        </li>
+    <?php } ?>
+</ul>
     </section>
 </div>
 
