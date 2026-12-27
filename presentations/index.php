@@ -43,7 +43,17 @@ $presentations = $stmt->fetchAll(PDO::FETCH_ASSOC);
   <?php if (isset($_GET['succes']) && $_GET['succes'] == 'ajout') { ?>
 <div class="alert alert-success">La présentation a bien été enregistrée.</div>
 <?php } ?>
+<?php if (isset($_GET['succes']) && $_GET['succes'] == 'note'): ?>
+    <div class="alert alert-success">
+        La présentation a noté.
+    </div>
+<?php endif; ?>
 
+<?php if (isset($_GET['succes']) && $_GET['succes'] == 'suppression'): ?>
+    <div class="alert alert-success">
+        La présentation a bien été supprimé.
+    </div>
+<?php endif; ?>
 
 <!-- Tableau des présentations -->
 <section class="card table-wrap">
