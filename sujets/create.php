@@ -1,23 +1,75 @@
+
 <?php
 require __DIR__ . '/../mysql/cnx.php';
+
 $formateur = $pdo->query('SELECT id, nom_complet FROM formateurs')->fetchAll();
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $titre = $_POST['titre'];
-    $categorie = $_POST['categorie'];
-    $difficulte = $_POST['difficulte'];
-    $formateur_id = $_POST['formateur_id'];
-    $description = $_POST['description'];
+$errors = [];
 
-    if($formateur_id === ''){
-        $formateur_id = 'Null';
+$titre = '';
+$categorie = '';
+$difficulte = '';
+$formateur_id = '';
+$description = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $titre = trim($_POST['titre'] ?? '');
+    $categorie = $_POST['categorie'] ?? '';
+    $difficulte = $_POST['difficulte'] ?? '';
+    $formateur_id = $_POST['formateur_id'] ?? '';
+    $description = trim($_POST['description'] ?? '');
+
+    // Validation du titre
+    if ($titre === '') {
+        $errors[] = 'Le titre est obligatoire.';
     }
-    $pdo->query("INSERT INTO sujets (titre, categorie, difficulte, formateur_id, description)
-         VALUES ('$titre', '$categorie', '$difficulte', $formateur_id, '$description')");
-    header('Location: index.php?succes=ajout');
-    exit;
+
+    // Validation de la catégorie
+    $categories = ['front', 'back', 'bdd', 'outils', 'soft_skills'];
+
+    if (!in_array($categorie, $categories, true)) {
+        $errors[] = 'Veuillez choisir une catégorie valide.';
+    }
+
+    // Validation de la difficulté
+    if (!in_array($difficulte, ['1', '2', '3'], true)) {
+        $errors[] = 'La difficulté doit être 1, 2 ou 3.';
+    }
+
+    // Validation du formateur
+    if ($formateur_id === '' || !ctype_digit($formateur_id)) {
+        $errors[] = 'Veuillez choisir un formateur.';
+    } else {
+        $check = $pdo->prepare('SELECT id FROM formateurs WHERE id = ?');
+        $check->execute([$formateur_id]);
+
+        if (!$check->fetch()) {
+            $errors[] = 'Le formateur sélectionné n’existe pas.';
+        }
+    }
+
+    if (empty($errors)) {
+
+        $sql = $pdo->prepare("
+            INSERT INTO sujets (titre, categorie, difficulte, formateur_id, description)
+            VALUES (?, ?, ?, ?, ?)
+        ");
+
+        $sql->execute([
+            $titre,
+            $categorie,
+            $difficulte,
+            $formateur_id,
+            $description
+        ]);
+
+        header('Location: index.php?succes=ajout');
+        exit;
+    }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -51,41 +103,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <!-- Message d'erreur -->
-<div class="alert alert-error">
-    Merci de corriger les erreurs suivantes :
-    <ul>
-        <li>Le titre est obligatoire.</li>
-    </ul>
-</div>
+<?php if (!empty($errors)): ?>
+    <div class="alert alert-error">
+        Merci de corriger les erreurs suivantes :
+        <ul>
+            <?php foreach ($errors as $error): ?>
+                <li><?= htmlspecialchars($error) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
 
 <!-- Formulaire -->
 <section class="card">
     <form class="form" method="post" action="" novalidate>
         <div>
             <label for="titre">Titre</label>
-            <input type="text" id="titre" name="titre" value="" placeholder="Ex. Docker pour les débutants">
+            <input type="text" id="titre" name="titre" value="<?= htmlspecialchars($titre) ?>" placeholder="Ex. Docker pour les débutants">
         </div>
 
         <div class="form-row">
             <div>
                 <label for="categorie">Catégorie</label>
                 <select id="categorie" name="categorie">
-                     <option value="">— Choisir —</option>
-                    <option value="front">Frontend</option>
-                    <option value="back">Backend</option>
-                    <option value="bdd">Base de données</option>
-                    <option value="outils">Outils</option>
-                    <option value="soft_skills">Soft skills</option>
+                     <option value="front" <?= $categorie == 'front' ? 'selected' : '' ?>>Frontend</option>
+                    <option value="back" <?= $categorie == 'back' ? 'selected' : '' ?>>Backend</option>
+                    <option value="bdd" <?= $categorie == 'bdd' ? 'selected' : '' ?>>Base de données</option>
+                    <option value="outils" <?= $categorie == 'outils' ? 'selected' : '' ?>>Outils</option>
+                    <option value="soft_skills" <?= $categorie == 'soft_skills' ? 'selected' : '' ?>>Soft skills</option>
                     
                 </select>
             </div>
             <div>
                 <label for="difficulte">Difficulté</label>
                 <select id="difficulte" name="difficulte">
-                    <option value="">— Choisir —</option>
-                    <option value="1">1 · Facile</option>
-                    <option value="2">2 · Moyen</option>
-                    <option value="3">3 · Difficile</option>
+                    <option value="1" <?= $difficulte == '1' ? 'selected' : '' ?>>1 · Facile</option>
+                    <option value="2" <?= $difficulte == '2' ? 'selected' : '' ?>>2 · Moyen</option>
+                    <option value="3" <?= $difficulte == '3' ? 'selected' : '' ?>>3 · Difficile</option>
                 </select>
             </div>
         </div>
@@ -93,18 +148,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div>
             <label for="formateur_id">Proposé par</label>
             <select id="formateur_id" name="formateur_id">
-                <option value="">— Choisir un formateur —</option>
-                <?php foreach($formateur as $f): ?>
-                  <option value="<?= $f['id'] ?>">
-                  <?= htmlspecialchars($f['nom_complet']) ?>
-                  </option>
-                 <?php endforeach; ?>
-            </select>
+    <option value="">— Choisir un formateur —</option>
+    <?php foreach ($formateur as $f): ?>
+        <option value="<?= $f['id'] ?>"
+            <?= $formateur_id == $f['id'] ? 'selected' : '' ?>>
+            <?= htmlspecialchars($f['nom_complet']) ?>
+        </option>
+    <?php endforeach; ?>
+</select>
         </div>
 
         <div>
             <label for="description">Description <span class="hint">(facultatif)</span></label>
-            <textarea id="description" name="description" placeholder="Ce que la veille doit couvrir…"></textarea>
+            <textarea id="description" name="description"><?= htmlspecialchars($description) ?></textarea>
         </div>
 
         <div class="form-actions">

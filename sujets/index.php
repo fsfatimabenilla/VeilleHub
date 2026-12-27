@@ -40,9 +40,23 @@ $difficulte= [1 => 'Facile', 2 => 'Moyen' , 3 => 'Difficile'];
 </div>
 
 <!-- Message de succès -->
- <?php if (isset($_GET['succes']) && $_GET['succes'] == 'ajout') { ?>
-<div class="alert alert-success">Le sujet a bien été enregistré.</div>
-<?php } ?>
+<?php if (isset($_GET['succes']) && $_GET['succes'] == 'ajout'): ?>
+    <div class="alert alert-success">
+        Le sujet a bien été enregistré.
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_GET['succes']) && $_GET['succes'] == 'modification'): ?>
+    <div class="alert alert-success">
+        Le sujet a bien été modifié.
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_GET['succes']) && $_GET['succes'] == 'suppression'): ?>
+    <div class="alert alert-success">
+        Le sujet a bien été supprimé.
+    </div>
+<?php endif; ?>
 
 <!-- Message d'erreur -->
 <?php if (isset($_GET['error']) && $_GET['error'] == 'restrict') { ?>
