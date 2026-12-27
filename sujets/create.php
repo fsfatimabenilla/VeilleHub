@@ -20,24 +20,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formateur_id = $_POST['formateur_id'] ?? '';
     $description = trim($_POST['description'] ?? '');
 
-    // Validation du titre
     if ($titre === '') {
         $errors[] = 'Le titre est obligatoire.';
     }
 
-    // Validation de la catégorie
     $categories = ['front', 'back', 'bdd', 'outils', 'soft_skills'];
 
     if (!in_array($categorie, $categories, true)) {
         $errors[] = 'Veuillez choisir une catégorie valide.';
     }
 
-    // Validation de la difficulté
     if (!in_array($difficulte, ['1', '2', '3'], true)) {
         $errors[] = 'La difficulté doit être 1, 2 ou 3.';
     }
 
-    // Validation du formateur
     if ($formateur_id === '' || !ctype_digit($formateur_id)) {
         $errors[] = 'Veuillez choisir un formateur.';
     } else {

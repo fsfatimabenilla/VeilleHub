@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             nom_classe = $classeSQL
             WHERE id = $id");
 
-        header('Location: index.php?succes=ajout');
+        header('Location: index.php?succes=modification');
         exit;
     }
 }

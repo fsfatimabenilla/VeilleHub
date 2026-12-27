@@ -40,6 +40,18 @@ $apprenant = $pdo->query('SELECT a.id as apprenants_id , a.nom , a.prenom , a.em
 <div class="alert alert-success">L'apprenant a bien été enregistré.</div>
 <?php } ?>
 
+<?php if (isset($_GET['succes']) && $_GET['succes'] == 'modification'): ?>
+    <div class="alert alert-success">
+        L'apprenant a bien été modifié.
+    </div>
+<?php endif; ?>
+
+<?php if (isset($_GET['succes']) && $_GET['succes'] == 'suppression'): ?>
+    <div class="alert alert-success">
+      L'apprenant a bien été supprimé.
+    </div>
+<?php endif; ?>
+
 <!-- Tableau des apprenants -->
 <section class="card table-wrap">
     <table>
